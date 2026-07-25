@@ -1,0 +1,10 @@
+.idea/
+.bsp/
+.bloop/
+.metals/
+target/
+project/target/
+project/project/
+*.iml
+*.log
+.DS_Store
