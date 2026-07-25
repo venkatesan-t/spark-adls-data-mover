@@ -1,0 +1,31 @@
+{
+  "name": "adls-transfer-sales-orders",
+  "tasks": [
+    {
+      "task_key": "transfer",
+      "new_cluster": {
+        "spark_version": "REPLACE_WITH_YOUR_RUNTIME",
+        "node_type_id": "REPLACE_WITH_YOUR_NODE_TYPE",
+        "num_workers": 2,
+        "spark_conf": {
+          "spark.sql.session.timeZone": "UTC",
+          "spark.sql.adaptive.enabled": "true"
+        },
+        "data_security_mode": "STANDARD"
+      },
+      "spark_jar_task": {
+        "main_class_name": "com.example.adlstransfer.TransferApplication",
+        "parameters": [
+          "--config",
+          "/Volumes/main/platform/transfer-config/databricks-full.properties"
+        ]
+      },
+      "libraries": [
+        {
+          "jar": "/Volumes/main/platform/transfer-jars/adls-transfer-app_2.12-0.1.0-SNAPSHOT.jar"
+        }
+      ]
+    }
+  ]
+}
+
