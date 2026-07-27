@@ -18,13 +18,22 @@ Codex created the project and its `build.sbt`. IntelliJ IDEA is the IDE used to 
 4. Choose **Load SBT Project** when prompted.
 5. Select the JDK in **File > Project Structure > Project SDK** and in the SBT settings.
 
-The exact Spark and Scala versions used to build a production JAR must match the target cluster. The defaults are Spark 3.5.9 and Scala 2.12.20, but they can be overridden without editing the project:
+The compatibility baseline is **Java 8 bytecode, Scala 2.12.15, and Spark 3.3.0**. This matches CDP Spark 3.3.0 while compiling only against public Spark APIs. The defaults can be overridden without editing the project:
 
 ```bash
-sbt -Dspark.version=3.5.9 -Dscala.version=2.12.20 clean test package
+sbt -Dspark.version=3.3.0 -Dscala.version=2.12.15 clean test package
 ```
 
-Build separate JARs when Databricks and CDP use incompatible Spark or Scala versions.
+## Runtime compatibility
+
+One Scala 2.12 thin JAR is supported on:
+
+- CDP Spark 3.3.0 running Java 8 or later
+- Databricks runtimes using Spark 3.3, 3.4, or 3.5 with Scala 2.12 (including later JDKs)
+
+At startup the application verifies Java, Scala, and Spark versions before it reads or writes data. It fails early with a clear message outside that contract.
+
+Databricks runtimes based on Spark 4 use Scala 2.13, so they cannot safely share this JAR. They require a separate Scala 2.13 / Spark 4 artifact built and tested from the same source branch.
 
 ## Project structure
 
@@ -107,7 +116,11 @@ The worker intentionally contains no Azure storage secrets. Authentication belon
 
 ## CDP Hive example
 
-Submit the same thin JAR through `spark-submit`, compiling it against the exact CDP Spark/Scala version:
+Submit the same thin JAR through `spark-submit`. Build the release artifact with the Java 8 / Spark 3.3 baseline:
+
+```bash
+sbt -Dspark.version=3.3.0 -Dscala.version=2.12.15 clean test package
+```
 
 ```bash
 spark-submit \
@@ -137,4 +150,3 @@ Full row-count validation scans the source and destination and can be expensive.
 ## Production work still required
 
 Before broad rollout, integrate this worker with your chosen scheduler/control API, secret and identity provisioning, alerting, data catalog, retention cleanup, and organization-specific reconciliation rules. Benchmark representative workloads before setting parallelism and output-file sizes.
-
