@@ -6,7 +6,7 @@ import java.time.Instant
 import java.util.UUID
 
 import com.example.adlstransfer.config.{SourceKind, TransferConfig}
-import com.example.adlstransfer.core.{DistCpTransferRunner, SparkTransferRunner}
+import com.example.adlstransfer.core.{DistCpTransferRunner, PlatformCompatibility, SparkTransferRunner}
 import com.example.adlstransfer.model.TransferResult
 import org.apache.hadoop.conf.Configuration
 import org.apache.spark.sql.SparkSession
@@ -35,7 +35,10 @@ object TransferApplication {
     config.sparkMaster.foreach(builder.master)
     config.sparkConfig.foreach { case (key, value) => builder.config(key, value) }
     val spark = builder.getOrCreate()
-    try new SparkTransferRunner(spark).run(config, runId)
+    try {
+      PlatformCompatibility.validate(spark)
+      new SparkTransferRunner(spark).run(config, runId)
+    }
     finally spark.stop()
   }
 
@@ -49,4 +52,3 @@ object TransferApplication {
   private def newRunId(): String =
     s"${RunIdFormat.format(Instant.now())}-${UUID.randomUUID().toString.take(8)}"
 }
-
